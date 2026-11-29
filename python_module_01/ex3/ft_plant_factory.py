@@ -2,21 +2,21 @@
 
 
 class Plant:
-    def __init__(self, name: str = "", height: float = 0.0, days: int = 0,
-                 growth: float = 0.0) -> None:
+    def __init__(self, name: str = "", height: float = 0.0,
+                 age: int = 0, growth: float = 0.0) -> None:
         self.name = name
         self.height = height
-        self.days = days
+        self.days_old = age
         self.growth = growth
 
     def grow(self) -> None:
         self.height = round(self.height + self.growth, 1)
 
-    def show(self) -> None:
-        print(f"Created: {self.name}: {self.height}cm, {self.days} days old")
+    def age(self) -> None:
+        self.days_old += 1
 
-    def age_plus_one(self) -> None:
-        self.days += 1
+    def show(self) -> None:
+        print(f"{self.name}: {self.height}cm, {self.days_old} days old")
 
 
 def main() -> None:
@@ -27,11 +27,9 @@ def main() -> None:
     fern = Plant("Fern", 15.0, 120)
 
     print("=== Plant Factory Output ===")
-    rose.show()
-    oak.show()
-    cactus.show()
-    sunflower.show()
-    fern.show()
+    for plant in [rose, oak, cactus, sunflower, fern]:
+        print("Created: ", end="")
+        plant.show()
 
 
 if __name__ == "__main__":
