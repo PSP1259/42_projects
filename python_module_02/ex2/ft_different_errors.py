@@ -25,13 +25,6 @@ def test_error_types() -> None:
         except TypeError as err:
             print(f"Caught TypeError: {err}")
 
-    for op in (0, 1, 2, 3, 4):
-        try:
-            garden_operations(op)
-        except (ValueError, ZeroDivisionError,
-                FileNotFoundError, TypeError) as err:
-            print(f"Caught multiple errors in one block: {err}")
-
 
 if __name__ == "__main__":
     print("=== Garden Error Types Demo ===")
