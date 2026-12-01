@@ -1,0 +1,47 @@
+class GardenError(Exception):
+    def __init__(self, messages: str) -> None:
+        super().__init__(messages)
+
+
+class PlantError(GardenError):
+    def __init__(self, messages: str) -> None:
+        super().__init__(messages)
+
+
+def water_plant(plant_name: str) -> None:
+    if plant_name == plant_name.capitalize():
+        print(f"Watering {plant_name}: [OK]")
+    else:
+        raise PlantError(f"Invalid plant name to water: {plant_name}")
+
+
+def test_watering_system() -> None:
+    print("Testing valid plants...")
+    print("Opening watering system")
+    try:
+        for plant in ("Tomato", "Lettuce", "Carrots"):
+            water_plant(plant)
+    except PlantError as err:
+        print(f"Caught PlantError: {err}")
+        print(".. ending tests and returning to main")
+        return
+    finally:
+        print("Closing watering system\n")
+
+    print("Testing invalid plants...")
+    print("Opening watering system")
+    try:
+        for plant in ("Tomato", "lettuce"):
+            water_plant(plant)
+    except PlantError as err:
+        print(f"Caught PlantError: {err}")
+        print(".. ending tests and returning to main")
+        return
+    finally:
+        print("Closing watering system\n")
+
+
+if __name__ == "__main__":
+    print("=== Garden Watering System ===\n")
+    test_watering_system()
+    print("Cleanup always happens, even with error!")
