@@ -1,16 +1,16 @@
 class GardenError(Exception):
-    def __init__(self, messages: str) -> None:
-        super().__init__(messages)
-
-
-class WaterError(GardenError):
-    def __init__(self, messages: str) -> None:
-        super().__init__(messages)
+    def __init__(self, message: str = "Unknown garden error") -> None:
+        super().__init__(message)
 
 
 class PlantError(GardenError):
-    def __init__(self, messages: str) -> None:
-        super().__init__(messages)
+    def __init__(self, message: str = "Unknown plant error") -> None:
+        super().__init__(message)
+
+
+class WaterError(GardenError):
+    def __init__(self, message: str = "Unknown water error") -> None:
+        super().__init__(message)
 
 
 def test_cases() -> None:
@@ -32,12 +32,12 @@ def test_cases() -> None:
     try:
         raise PlantError("The tomato plant is wilting!")
     except GardenError as err:
-        print(f"Caught a garden error: {err}")
+        print(f"Caught GardenError: {err}")
 
     try:
         raise WaterError("Not enough water in the tank!")
     except GardenError as err:
-        print(f"Caught a garden error: {err}")
+        print(f"Caught GardenError: {err}")
 
 
 if __name__ == "__main__":
