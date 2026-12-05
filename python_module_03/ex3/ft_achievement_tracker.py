@@ -12,14 +12,10 @@ def achievements_list() -> list[str]:
 
 
 def gen_player_achievements() -> set[str]:
-    p: set[str] = set()
     all_items = achievements_list()
     count = random.randint(6, len(all_items))
 
-    for _ in range(count):
-        p.add(random.choice(all_items))
-
-    return p
+    return set(random.sample(all_items, count))
 
 
 def main() -> None:
