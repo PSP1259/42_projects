@@ -1,0 +1,136 @@
+
+head -n 2 /etc/os-release && hostname && lsblk && /usr/sbin/aa-status
+
+Contains first 2 Lines in os-release: OS & Details
+hostname
+list block devices: overview about vm: harddrives, ssds, partitions, usb devices (all with sizes)
+check if apparmor is active
+
+
+apt update && apt install -y sudo ufw
+
+su - (ich war ausversehen auf user ebene
+
+nano /etc/ssh/sshd_config, setze Port 4242 und PermitRootLogin no (ohne # davor) -> warum waren die schon in der datei (achtung 22 musste überschrieben werden) sprich wieso so einfach nur ncoh # entfernen, ist das immer so einfach oder was
+
+systemctl restart ssh && systemctl status ssh --no-pager
+
+ufw default deny incoming && ufw default allow outgoing && ufw allow 4242 && ufw enable
+
+port forwarding was wie wo? wie weiss ich das 2222 und guest port 4242 wieso direkt verbunden mit meinem compi? check ich nicht spricht woher weiss man das. wieso einfach tcp akzeptieren. wieso host ip adresse leer lasen?
+
+ssh user1@localhost -p 2222
+
+mkdir -p /var/log/sudo -> wieso genau hier
+
+visudo
+
+wtf:
+Defaults passwd_tries=3
+Defaults badpass_message="WRONG PASSWORD"
+Defaults logfile="/var/log/sudo/sudo.log"
+Defaults log_input, log_output
+Defaults iolog_dir="/var/log/sudo"
+Defaults requiretty
+Defaults secure_path="/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/snap/bin"
+
+ls -ld /var/log/sudo
+
+nano /etc/login.defs
+
+nano /etc/login.defs
+
+chage -M 30 -m 2 -W 7 user1 && chage -M 30 -m 2 -W 7 root
+
+chage -l user1
+
+apt update && apt install -y libpam-pwquality
+
+nano /etc/pam.d/common-password
+
+password requisite pam_pwquality.so retry=3 minlen=10 difok=7 maxrepeat=3 dcredit=-1 ucredit=-1 lcredit=-1 reject_username enforce_for_root
+(Bedeutung kurz: mindestens 10 Zeichen, mindestens 7 Zeichen anders als das alte Passwort, maximal 3 gleiche Zeichen hintereinander, mindestens 1 Zahl, 1 Großbuchstabe, 1 Kleinbuchstabe, kein Username im Passwort, gilt auch für root.)
+
+passwd user1
+passwd root
+
+/var/log/sudo/sudo.log
+
+groupadd -f user42 && usermod -aG sudo,user42 user1 && id user1
+
+monitoring.sh /usr/local/bin/monitoring.sh: monitoring.sh: Ein Shell-Skript unter /usr/local/bin/monitoring.sh, das Systemdaten wie CPU, RAM, Festplatte, LVM-Status, aktive Verbindungen und sudo-Befehle einsammelt und ausgibt.
+
+apt update && apt install -y bc sysstat cron && systemctl enable --now cron
+
+systemctl is-active cron
+
+mkdir -p /usr/local/bin/
+
+nano /usr/local/bin/monitoring.sh
+
+#!/bin/bash
+
+arch=$(uname -a)
+cpuf=$(lscpu 2>/dev/null | awk '/Socket\(s\):/ {print $2; exit}')
+[ -z "$cpuf" ] && cpuf=$(grep -c "^physical id" /proc/cpuinfo)
+[ "$cpuf" -eq 0 ] 2>/dev/null && cpuf=1
+
+cpuv=$(nproc)
+
+# CPU-Auslastung sauber über /proc/stat (keine Locale- oder Spaltenprobleme wie bei mpstat)
+read -r _ u n s i io irq sirq st _ < /proc/stat
+idle1=$((i + io))
+total1=$((u + n + s + i + io + irq + sirq + st))
+sleep 1
+read -r _ u2 n2 s2 i2 io2 irq2 sirq2 st2 _ < /proc/stat
+idle2=$((i2 + io2))
+total2=$((u2 + n2 + s2 + i2 + io2 + irq2 + sirq2 + st2))
+cpul=$(awk -v d=$((total2 - total1)) -v id=$((idle2 - idle1)) 'BEGIN { if (d <= 0) print "0.0"; else printf "%.1f", (d - id) * 100 / d }')
+
+ram_used=$(free -m | awk '/^Mem:/ {print $3}')
+ram_total=$(free -m | awk '/^Mem:/ {print $2}')
+ram_pct=$(free -m | awk '/^Mem:/ {printf "%.2f", ($3 / $2) * 100}')
+
+disk_used=$(df -m --total | awk '/^total/ {print $3}')
+disk_total=$(df -BG --total | awk '/^total/ {gsub("G", "", $2); print $2}')
+disk_pct=$(df -m --total | awk '/^total/ {printf "%d", ($3 / $2) * 100}')
+
+lb=$(who -b | awk '{print $3 " " $4}')
+
+lvmt=$(lsblk | grep -q "lvm" && echo "yes" || echo "no")
+
+tcpc=$(ss -tan state established 2>/dev/null | tail -n +2 | wc -l)
+
+ulog=$(users | wc -w)
+
+ip=$(hostname -I | awk '{print $1}')
+mac=$(ip link show | awk '/link\/ether/ {print $2; exit}')
+
+sudoc=0
+if [ -f /var/log/sudo/sudo.log ]; then
+	sudoc=$(grep -c "COMMAND=" /var/log/sudo/sudo.log)
+fi
+
+wall "	#Architecture: $arch
+	#CPU physical: $cpuf
+	#vCPU: $cpuv
+	#Memory Usage: ${ram_used}/${ram_total}MB (${ram_pct}%)
+	#Disk Usage: ${disk_used}/${disk_total}Gb (${disk_pct}%)
+	#CPU load: ${cpul}%
+	#Last boot: $lb
+	#LVM use: $lvmt
+	#Connections TCP : $tcpc ESTABLISHED
+	#User log: $ulog
+	#Network: IP $ip ($mac)
+	#Sudo : $sudoc cmd"
+	
+chmod +x /usr/local/bin/monitoring.sh
+
+crontab -e
+
+*/10 * * * * /usr/local/bin/monitoring.sh
+
+systemctl status cron --no-pager
+
+
+
