@@ -176,7 +176,7 @@ apt update && apt install -y sudo ufw libpam-pwquality bc sysstat cron
 | | Trigger & verify log update | `sudo apt update && sudo tail -n 5 /var/log/sudo/sudo.log` |
 | **UFW** | Check UFW installed & active | `dpkg -l \| grep ufw` & `sudo ufw status numbered` |
 | | Open port `8080` & verify | `sudo ufw allow 8080 && sudo ufw status numbered` |
-| | Delete port `8080` rule | `sudo ufw delete <rule_number>` |
+| | Delete port `8080` rule | `sudo ufw delete allow 8080` |
 | **SSH** | Check SSH installed & port `4242` only | `dpkg -l \| grep openssh-server` & `sudo ss -tunlp \| grep 4242` |
 | | Verify `PermitRootLogin no` | `sudo grep -E "^(Port\|PermitRootLogin)" /etc/ssh/sshd_config` |
 | | Test `root` SSH blocked (from host) | `ssh root@localhost -p 2222` *(must fail)* |
