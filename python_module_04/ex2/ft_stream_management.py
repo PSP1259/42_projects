@@ -19,8 +19,9 @@ def main() -> None:
         file.close()
         print(f"File '{sys.argv[1]}' closed.")
     except OSError as err:
-        sys.stderr.write(f"[STDERR] Error opening file '{sys.argv[1]}: '")
-        print(f"{err}")
+        sys.stderr.write(
+            f"[STDERR] Error opening file '{sys.argv[1]}': {err}\n"
+        )
         return
 
     print("Transform data:")
@@ -48,8 +49,9 @@ def main() -> None:
         out_file.close()
         print(f"Data saved in file '{new_file}'.")
     except OSError as err:
-        sys.stderr.write(f"[STDERR] Error opening file '{sys.argv[1]}: '")
-        print(f"{err}")
+        sys.stderr.write(
+            f"[STDERR] Error opening file '{new_file}': {err}\n"
+        )
         print("Data not saved.")
 
 
